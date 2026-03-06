@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WavTech</title>
+    <style>
+        :root {
+            --warna-utama: #2800a1;
+            --warna-bg: #dddddd;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--warna-bg);
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: var(--warna-utama);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: white;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .btn-filter {
+            width: auto;
+            display: inline-block;
+            padding: 6px 12px;
+            margin: 2px;
+            font-size: 11px;
+            background: #eee;
+            color: #333;
+            border: 1px solid #ccc;
+        }
+
+        .btn-filter:hover {
+            background: var(--warna-utama);
+            color: white;
+        }
+
+        .cart {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 1001;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .total {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 999;
+        }
+
+        .checkout {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--warna-utama);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 999;
+        }
+
+        #daftarKeranjang {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 250px;
+            display: none;
+            z-index: 1000;
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            /* nambah */
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 10px;
+            /* nambah */
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        /* nambah */
+        .card-body button {
+            /* TAMBAHKAN INI */
+            margin-top: auto;
+        }
+
+        .harga {
+            color: var(--warna-utama);
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        button {
+            background: var(--warna-utama);
+            color: white;
+            border: none;
+            padding: 8px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-hapus {
+            background: #ff4d4d;
+            width: auto;
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>WavTech</h1>
+    </header>
+
+    <div class="filter-bar">
+        <button class="btn-filter" onclick="filterProduk('semua')">Semua</button>
+        <button class="btn-filter" onclick="filterProduk('mouse')">Mouse</button>
+        <button class="btn-filter" onclick="filterProduk('keyboard')">Keyboard</button>
+        <button class="btn-filter" onclick="filterProduk('mousepad')">Mousepad</button>
+        <button class="btn-filter" onclick="filterProduk('gamepad')">Gamepad</button>
+        <button class="btn-filter" onclick="filterProduk('headset')">Headset</button>
+    </div>
+
+    <div class="cart" onclick="toggleKeranjang()">
+        🛒 <span id="cartCount">0</span>
+    </div>
+
+    <div id="daftarKeranjang">
+        <h4 style="margin: 0 0 10px 0; border-bottom: 1px solid #eee; padding-bottom: 5px;">Isi Keranjang:</h4>
+        <ul id="listBelanja" style="padding: 0; margin: 0; list-style: none; max-height: 200px; overflow-y: auto;"></ul>
+        <hr>
+        <div style="font-weight: bold; margin-bottom: 10px;">Total: Rp <span id="totalHargaDetail">0</span></div>
+        <button onclick="kosongkanKeranjang()"
+            style="background: #ff4444; font-size: 11px; padding: 5px;">Kosongkan</button>
+    </div>
+
+    <div class="total">
+        Rp <span id="totalHarga">0</span>
+    </div>
+
+    <div class="grid">
+        <div class="card" data-kategori="mouse">
+            <img src="https://lh3.googleusercontent.com/u/0/d/1mD3gU9wp0R_gXqCcv78ZLfkzpVeBn_7q">
+            <div class="card-body">
+                <div style="font-size: 10px; color: #888; text-transform: uppercase;">Mouse</div>
+                <div style="font-weight: bold;">Mouse Logitech</div>
+                <div class="harga">Rp 320.000</div>
+                <button onclick="beli('Mouse Logitech', 320000)">Beli</button>
+            </div>
+        </div>
+
+        <div class="card" data-kategori="keyboard">
+            <img src="https://lh3.googleusercontent.com/u/0/d/1RXgNPrqArGQ37PSknmGmUVTDDDFYpBOm">
+            <div class="card-body">
+                <div style="font-size: 10px; color: #888; text-transform: uppercase;">Keyboard</div>
+                <div style="font-weight: bold;">Keyboard Vortex Mono</div>
+                <div class="harga">Rp 256.000</div>
+                <button onclick="beli('Keyboard Vortex Mono', 256000)">Beli</button>
+            </div>
+        </div>
+
+        <div class="card" data-kategori="mousepad">
+            <img src="https://lh3.googleusercontent.com/u/0/d/1_sM09CbvkRMAX48EBPInGqjtnPNY7fiI">
+            <div class="card-body">
+                <div style="font-size: 10px; color: #888; text-transform: uppercase;">Mousepad</div>
+                <div style="font-weight: bold;">Mousepad REXUS</div>
+                <div class="harga">Rp 90.000</div>
+                <button onclick="beli('Mousepad Rexus', 90000)">Beli</button>
+            </div>
+        </div>
+
+        <div class="card" data-kategori="gamepad">
+            <img src="https://lh3.googleusercontent.com/u/0/d/13hxeQRR-1mbz-hGJ-mw4zylh1ClVpeF-">
+            <div class="card-body">
+                <div style="font-size: 10px; color: #888; text-transform: uppercase;">Gamepad</div>
+                <div style="font-weight: bold;">Gamepad Fantech</div>
+                <div class="harga">Rp 450.000</div>
+                <button onclick="beli('Gamepad Fantech', 450000)">Beli</button>
+            </div>
+        </div>
+
+        <div class="card" data-kategori="headset">
+            <img src="https://lh3.googleusercontent.com/u/0/d/1N5uU1_UNK2luG9on_3eh__3n1HObvT5E">
+            <div class="card-body">
+                <div style="font-size: 10px; color: #888; text-transform: uppercase;">Headset</div>
+                <div style="font-weight: bold;">Headset Noir</div>
+                <div class="harga">Rp 800.000</div>
+                <button onclick="beli('Headset Noir', 800000)">Beli</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout" onclick="checkoutWA()">
+        Checkout via WhatsApp
+    </div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        updateTampilan();
+
+        function beli(nama, harga) {
+            cart.push({ nama, harga });
+            localStorage.setItem("cart", JSON.stringify(cart));
+            updateTampilan();
+        }
+
+        function updateTampilan() {
+            document.getElementById("cartCount").innerText = cart.length;
+            let total = 0;
+            let listHTML = "";
+            let listUl = document.getElementById("listBelanja");
+
+            cart.forEach((item, index) => {
+                total += item.harga;
+                listHTML += `
+                <li style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                    <span>${item.nama}</span>
+                    <button class="btn-hapus" onclick="hapusItem(${index})">✕</button>
+                </li>`;
+            });
+
+            document.getElementById("totalHarga").innerText = total.toLocaleString('id-ID');
+            document.getElementById("totalHargaDetail").innerText = total.toLocaleString('id-ID');
+            listUl.innerHTML = listHTML || "<small>Keranjang masih kosong</small>";
+        }
+
+        function filterProduk(kategori) {
+            let cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                if (kategori === 'semua' || card.getAttribute('data-kategori') === kategori) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        function toggleKeranjang() {
+            let d = document.getElementById("daftarKeranjang");
+            d.style.display = (d.style.display === "block") ? "none" : "block";
+        }
+
+        function hapusItem(index) {
+            cart.splice(index, 1);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            updateTampilan();
+        }
+
+        function kosongkanKeranjang() {
+            if (confirm("Kosongkan keranjang?")) {
+                cart = [];
+                localStorage.removeItem("cart");
+                updateTampilan();
+                toggleKeranjang();
+            }
+        }
+
+        function checkoutWA() {
+            if (cart.length === 0) {
+                alert("Keranjang kosong!");
+                return;
+            }
+
+            let pesan = "Halo, saya mau pesan:%0A";
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                pesan += (index + 1) + ". " + item.nama + " - Rp " + item.harga + "%0A";
+                total += item.harga;
+            });
+            pesan += "%0ATotal: Rp " + total;
+
+            let nomorWA = "6281913820010";
+            let url = "https://wa.me/" + nomorWA + "?text=" + pesan;
+            window.open(url, "_blank");
+
+            // Logika: Kosongkan keranjang setelah checkout
+            cart = [];
+            localStorage.removeItem("cart");
+            updateTampilan();
+        }
+    </script>
+</body>
+
+</html>
